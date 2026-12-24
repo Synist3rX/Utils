@@ -79,7 +79,7 @@ import win32ui			as WU
 #=======================================================================
 __author__  = 'LawlietJH'	# Desarrollador
 __title__   = 'Utils'		# Nombre
-__version__ = 'v1.1.4'		# Version
+__version__ = 'v1.1.5'		# Version
 #=======================================================================
 #=======================================================================
 # Constants ============================================================
@@ -9118,6 +9118,40 @@ class Utils:
 			from getpass import getpass
 			return getpass(text)
 		
+		def getStdin(self, nbytes=256):									# Obtiene en el Stdin el Stdout del comando ejecutado previamente con tuberías. Permite recibir el contenido del Stdin sin almacenarlo en RAM, devolviendo un generador. Ejemplo: echo 'Hola' | python getStdin.py; Recibiría en el Script: 'Hola'
+			'''
+			Descripción: Obtiene en el Stdin el Stdout del comando
+			ejecutado previamente con tuberías. Permite recibir el
+			contenido del Stdin sin almacenarlo en RAM, devolviendo un
+			generador, de esta manera, se puede recibir contenido de
+			forma infinita desde el Stdin.
+			
+			Ejemplo simple:
+			
+			Código: example.py
+			```
+			stdin = getStdin()
+			for line in stdin:
+			    print(line)
+			```
+			
+			Terminal:
+			> echo Hola | python example.py
+			Hola
+			'''
+			if sys.stdin.isatty():
+				return
+			lastl = ''
+			while True:
+				chars = lastl + sys.stdin.read(nbytes)
+				sys.stdout.flush()
+				if not chars: break
+				lines = chars.split('\n')
+				lastl = lines[-1]
+				lines = lines[:-1]
+				for line in lines:
+					yield line
+		
 		def getUncrackablePasswords(self, passwd, qty=1, length=(20, 32),		# Script: Uncrackable v1.0 - Genera una o muchas contraseñas indecifrables a partir de una contraseña facil de recordar.
 			lower=True, upper=True, digits=True, punc=True,
 			charset='', only='', out_json=False):
@@ -9744,6 +9778,20 @@ if __name__ == '__main__':
 	# ~ sysinf = utils.SystemInfo
 	# ~ actions = utils.Actions
 	# ~ utilities = utils.Utilities
+	
+#-----------------------------------------------------------------------  v1.1.5
+	
+	#-------------------------------------------------------------------
+	# Get Stdin Content as Python Generator:
+	
+	# ~ stdin = utils.Utilities.getStdin()
+	
+	# ~ for line in stdin:
+		# ~ print(line)
+	
+	# Ejemplo: echo Hola | python script.py
+	# Output: Recibe la salida del comando anterior y lo obtiene línea por línea.
+	# Hola
 	
 #-----------------------------------------------------------------------  v1.1.4
 	
